@@ -8,25 +8,22 @@ The original JavaFX version is kept separately and is not overwritten.
 
 - **Candidates Service** — candidate profiles, search and candidate-to-vacancy assignment.
 - **Vacancies Service** — job vacancies and their requirements.
-- **Notifications Service** — receives internal HTTP messages and writes them to application logs.
+- **Notifications Service** — receives messages over HTTP and writes them to application logs.
 - **API Gateway (Nginx)** — one entry point for API requests.
 - **PostgreSQL 16** — one database container with separate schemas and persistent volume `db_data`.
 
 ## Current progress
 
 - [x] Architecture and project plan prepared.
-- [x] Candidates Service health-check API.
-- [x] Candidates CRUD API and PostgreSQL connection.
-- [x] PostgreSQL Compose service and persistent volume.
-- [x] Candidates Service tested locally; candidate data remains after an application restart.
-- [x] Vacancies Service CRUD API and PostgreSQL configuration added to the repository.
-- [ ] Verify Vacancies Service locally.
-- [ ] Notifications Service and HTTP communication.
-- [ ] Complete service-to-service interaction.
-- [ ] API Gateway and full Docker Compose stack.
-- [ ] C4 exports, API examples and final evidence.
+- [x] Candidates Service API and PostgreSQL CRUD; persistence checked locally after application restart.
+- [x] Vacancies Service API and PostgreSQL CRUD; persistence checked locally after application restart.
+- [x] Notifications Service API and console logging added to the repository.
+- [ ] Verify Notifications Service locally.
+- [ ] Connect the three services to each other over HTTP.
+- [ ] Add API Gateway and full Docker Compose stack.
+- [ ] Finish C4 exports, API examples and final evidence.
 
-## Start the database
+## PostgreSQL
 
 From the repository root:
 
@@ -37,29 +34,31 @@ docker compose ps
 
 Wait until the database status is `healthy`.
 
-## Run Candidates Service
+## Run services locally in IntelliJ IDEA
 
-Open `candidate-service` in IntelliJ IDEA using JDK 27, reload Maven and run its Maven goal `spring-boot:run`.
+Open each service folder separately as a Maven project, select JDK 27, reload Maven and run its Maven goal **Plugins → Spring Boot → spring-boot:run**.
 
-- Health: `GET http://localhost:8081/api/health`
-- Candidates: `GET http://localhost:8081/api/candidates`
+| Service | Port | Health check |
+|---|---:|---|
+| Candidates Service | 8081 | `http://localhost:8081/api/health` |
+| Vacancies Service | 8082 | `http://localhost:8082/api/health` |
+| Notifications Service | 8083 | `http://localhost:8083/api/notifications/health` |
 
-## Run Vacancies Service
+Both Candidates and Vacancies use the same PostgreSQL database `app`, with their own schemas.
 
-Keep the same PostgreSQL container running. Open `vacancy-service` as a Maven project in IntelliJ IDEA and run its Maven goal `spring-boot:run`.
+Notifications are not saved to PostgreSQL; they are written to the service console. Later, when running in Docker, they can be viewed using `docker compose logs -f notification-service`.
 
-- Health: `GET http://localhost:8082/api/health`
-- Vacancies: `GET http://localhost:8082/api/vacancies`
-- Check a vacancy ID (internal route): `GET http://localhost:8082/api/internal/vacancies/{id}/exists`
+## Example API requests
 
-More details and example requests are in the individual service README files and in `requests/`.
+Open the files in `requests/`:
+- `candidates.http`
+- `vacancies.http`
+- `notifications.http`
+
+The examples can be run from IntelliJ IDEA's HTTP client or copied into curl/Postman.
 
 ## Configuration
 
-Database and service ports can be overridden with environment variables:
-- `DB_URL`
-- `DB_USERNAME`
-- `DB_PASSWORD`
-- `SERVER_PORT`
+Database and service ports are controlled through environment variables such as `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `SERVER_PORT`.
 
 For this local educational setup, Compose uses the sample password `1234`. Change it before using the system outside a local classroom/demo environment. The real `.env` file is ignored by Git.
