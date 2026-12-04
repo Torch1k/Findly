@@ -9,6 +9,8 @@ This service manages Findly candidate profiles.
 - Edit a candidate.
 - Delete a candidate.
 - Search candidates by name, specialization or skill.
+- Check a vacancy ID through an HTTP request to Vacancies Service before saving the candidate.
+- Return a limited candidate list to Vacancies Service and detach candidates from a deleted vacancy.
 - Store candidate data in PostgreSQL.
 - Send candidate-created, candidate-updated and candidate-deleted events to Notifications Service over HTTP.
 
@@ -36,7 +38,7 @@ docker compose up -d db
 This starts only the database. It does not start the Java services yet.
 
 ## Run the services locally
-Start Notifications Service first on port 8083, then start Candidates Service on port 8081.
+Start Notifications Service first on port 8083, then Vacancies Service on port 8082, and finally Candidates Service on port 8081.
 
 In IntelliJ IDEA, open `CandidateServiceApplication.java` and click the green Run triangle next to `main`.
 
@@ -46,10 +48,11 @@ Default local settings:
 - User: `postgres`
 - Password: `1234`
 - Notifications URL: `http://localhost:8083`
+- Vacancies URL: `http://localhost:8082`
 
-These values are for the local educational setup. They can be changed through environment variables. Set `NOTIFICATION_SERVICE_URL` to change the Notifications Service address.
+These values are for the local educational setup. Set `NOTIFICATION_SERVICE_URL` or `VACANCY_SERVICE_URL` to change service addresses.
 
-If Notifications Service is unavailable, candidate operations still work; a warning is written to the Candidates Service console.
+If Vacancies Service is unavailable, creating or updating a candidate with a non-empty `vacancyId` returns HTTP 503. If the vacancy ID does not exist, the API returns HTTP 400. Candidate operations without a vacancy link still work.
 
 ## Check the API
 Open `requests/candidates.http` in IntelliJ IDEA and run the requests one by one using the green arrows.
