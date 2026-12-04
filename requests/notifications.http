@@ -1,0 +1,13 @@
+### Check Notifications Service
+GET http://localhost:8083/api/notifications/health
+Accept: application/json
+
+### Send a test message
+POST http://localhost:8083/api/notifications
+Content-Type: application/json
+
+{
+  "source": "manual-test",
+  "eventType": "TEST_EVENT",
+  "message": "Проверка работы сервиса уведомлений"
+}
