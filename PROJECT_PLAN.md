@@ -9,10 +9,11 @@ Adapt the original Findly recruiter application to the DevSecOps assignment with
 3. **Notifications Service** — accepts internal HTTP notifications and writes readable messages to the console.
 
 ## Infrastructure
-- Nginx API Gateway — planned external entry point at `localhost:8080`.
+- Nginx API Gateway — public entry point at `localhost:8080`, routes requests to the three Java services.
 - PostgreSQL 16 — one database named `app`, persistent Docker volume `db_data`.
+- Docker network `findly-network` for service-to-service traffic.
 - Java 27, Spring Boot 4.2.0, Maven, Docker and Docker Compose.
-- Every Java service and the Gateway will have its own Dockerfile.
+- Each Java service and API Gateway has its own Dockerfile.
 
 ## API routes
 - Candidates: `GET/POST /api/candidates`, `GET/PUT/DELETE /api/candidates/{id}`, `GET /api/candidates/search?query=...`.
@@ -20,6 +21,7 @@ Adapt the original Findly recruiter application to the DevSecOps assignment with
 - Vacancies: `GET/POST /api/vacancies`, `GET/PUT/DELETE /api/vacancies/{id}`, `GET /api/vacancies/{id}/candidates`.
 - Vacancies internal: `GET /api/internal/vacancies/{id}/exists`.
 - Notifications: `POST /api/notifications`, `GET /api/notifications/health`.
+- Gateway health: `GET /health/candidates`, `GET /health/vacancies`, `GET /health/notifications`.
 
 ## Database ownership
 - Candidates Service owns the `candidates` schema.
@@ -36,10 +38,10 @@ The old `Candidate` and `Vacancy` models and existing validation/search rules ar
 1. Candidates Service and PostgreSQL CRUD. **Completed and persistence checked locally.**
 2. Vacancies Service and PostgreSQL CRUD. **Completed and persistence checked locally.**
 3. Notifications Service. **Implemented and a manual notification was checked locally.**
-4. Connect all services over HTTP. **Implementation committed; complete local scenario still needs verification.**
-5. Add Nginx API Gateway.
-6. Complete Dockerfiles and Docker Compose with PostgreSQL volume.
-7. Test the complete vacancy/candidate scenario and data persistence.
+4. Connect all services over HTTP. **Implemented; local cross-service scenario verified.**
+5. Add Nginx API Gateway. **Dockerfile, Nginx routes and container configuration added; local Compose verification pending.**
+6. Complete Dockerfiles and Docker Compose with PostgreSQL volume. **Configuration added; local Compose verification pending.**
+7. Test the complete vacancy/candidate scenario and data persistence. **Core scenario verified using local services; full container scenario remains.**
 8. Finish C4 diagrams, README, API examples and screenshots.
 
 We will verify each stage before moving to the next.
