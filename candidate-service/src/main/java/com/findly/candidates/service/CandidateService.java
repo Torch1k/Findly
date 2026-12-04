@@ -1,10 +1,14 @@
 package com.findly.candidates.service;
 
 import com.findly.candidates.client.NotificationClient;
+import com.findly.candidates.client.VacancyClient;
 import com.findly.candidates.dto.CandidateRequest;
 import com.findly.candidates.dto.CandidateResponse;
+import com.findly.candidates.dto.CandidateSummaryResponse;
+import com.findly.candidates.dto.DetachCandidatesResponse;
 import com.findly.candidates.exception.CandidateNotFoundException;
 import com.findly.candidates.exception.DuplicateCandidateEmailException;
+import com.findly.candidates.exception.VacancyReferenceNotFoundException;
 import com.findly.candidates.model.Candidate;
 import com.findly.candidates.repository.CandidateRepository;
 import org.springframework.stereotype.Service;
@@ -22,13 +26,16 @@ public class CandidateService {
 
     private final CandidateRepository candidateRepository;
     private final NotificationClient notificationClient;
+    private final VacancyClient vacancyClient;
 
     public CandidateService(
             CandidateRepository candidateRepository,
-            NotificationClient notificationClient
+            NotificationClient notificationClient,
+            VacancyClient vacancyClient
     ) {
         this.candidateRepository = candidateRepository;
         this.notificationClient = notificationClient;
+        this.vacancyClient = vacancyClient;
     }
 
     @Transactional(readOnly = true)
@@ -59,8 +66,9 @@ public class CandidateService {
 
     @Transactional
     public CandidateResponse createCandidate(CandidateRequest request) {
-        String email = request.email().trim();
+        validateVacancyId(request.vacancyId());
 
+        String email = request.email().trim();
         if (candidateRepository.existsByEmailIgnoreCase(email)) {
             throw new DuplicateCandidateEmailException(email);
         }
@@ -80,8 +88,9 @@ public class CandidateService {
     @Transactional
     public CandidateResponse updateCandidate(String id, CandidateRequest request) {
         Candidate candidate = findCandidate(id);
-        String email = request.email().trim();
+        validateVacancyId(request.vacancyId());
 
+        String email = request.email().trim();
         if (candidateRepository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
             throw new DuplicateCandidateEmailException(email);
         }
@@ -104,6 +113,49 @@ public class CandidateService {
                 "CANDIDATE_DELETED",
                 "Удалён кандидат: " + name + " (ID: " + id + ")"
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<CandidateSummaryResponse> getCandidatesByVacancyId(String vacancyId) {
+        return candidateRepository.findAllByVacancyId(vacancyId)
+                .stream()
+                .map(candidate -> new CandidateSummaryResponse(
+                        candidate.getId(),
+                        candidate.getFullName(),
+                        candidate.getSpecialization(),
+                        candidate.getExperienceYears(),
+                        candidate.getLevel(),
+                        List.copyOf(candidate.getSkills()),
+                        candidate.getEmail()
+                ))
+                .toList();
+    }
+
+    @Transactional
+    public DetachCandidatesResponse detachCandidatesFromVacancy(String vacancyId) {
+        List<Candidate> candidates = candidateRepository.findAllByVacancyId(vacancyId);
+        candidates.forEach(candidate -> candidate.setVacancyId(null));
+        candidateRepository.saveAll(candidates);
+
+        int detachedCount = candidates.size();
+        if (detachedCount > 0) {
+            notificationClient.send(
+                    "CANDIDATES_UNASSIGNED_FROM_VACANCY",
+                    "Отвязано кандидатов: " + detachedCount + " от вакансии (ID: " + vacancyId + ")"
+            );
+        }
+
+        return new DetachCandidatesResponse(vacancyId, detachedCount);
+    }
+
+    private void validateVacancyId(String vacancyId) {
+        if (vacancyId == null || vacancyId.isBlank()) {
+            return;
+        }
+
+        if (!vacancyClient.vacancyExists(vacancyId.trim())) {
+            throw new VacancyReferenceNotFoundException(vacancyId);
+        }
     }
 
     private Candidate findCandidate(String id) {
