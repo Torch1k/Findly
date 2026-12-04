@@ -1,16 +1,17 @@
-name: Candidates Service CI
+name: Findly Services CI
 
 on:
   push:
     branches: [devsecops]
     paths:
       - "candidate-service/**"
+      - "vacancy-service/**"
       - ".github/workflows/candidate-service.yml"
   pull_request:
     branches: [main]
 
 jobs:
-  build:
+  candidates-build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -23,6 +24,23 @@ jobs:
           java-version: "27"
           cache: maven
 
-      - name: Build and run tests
+      - name: Build and test Candidates Service
         working-directory: candidate-service
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
+  vacancies-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 27
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "27"
+          cache: maven
+
+      - name: Build and test Vacancies Service
+        working-directory: vacancy-service
         run: mvn --batch-mode --no-transfer-progress clean verify
