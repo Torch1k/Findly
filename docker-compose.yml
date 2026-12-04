@@ -17,6 +17,82 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - findly-network
+
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    container_name: findly-notification-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8083
+    expose:
+      - "8083"
+    networks:
+      - findly-network
+
+  candidate-service:
+    build:
+      context: ./candidate-service
+      dockerfile: Dockerfile
+    container_name: findly-candidate-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8081
+      DB_URL: jdbc:postgresql://db:5432/app
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-1234}
+      NOTIFICATION_SERVICE_URL: http://notification-service:8083
+      VACANCY_SERVICE_URL: http://vacancy-service:8082
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8081"
+    networks:
+      - findly-network
+
+  vacancy-service:
+    build:
+      context: ./vacancy-service
+      dockerfile: Dockerfile
+    container_name: findly-vacancy-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8082
+      DB_URL: jdbc:postgresql://db:5432/app
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-1234}
+      NOTIFICATION_SERVICE_URL: http://notification-service:8083
+      CANDIDATE_SERVICE_URL: http://candidate-service:8081
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8082"
+    networks:
+      - findly-network
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: findly-api-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - candidate-service
+      - vacancy-service
+      - notification-service
+    networks:
+      - findly-network
 
 volumes:
   db_data:
+
+networks:
+  findly-network:
+    driver: bridge
