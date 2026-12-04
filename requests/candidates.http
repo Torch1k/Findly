@@ -1,0 +1,50 @@
+### 1. Check that the Candidates Service is running
+GET http://localhost:8081/api/health
+Accept: application/json
+
+### 2. Show all candidates
+GET http://localhost:8081/api/candidates
+Accept: application/json
+
+### 3. Create a test candidate
+POST http://localhost:8081/api/candidates
+Content-Type: application/json
+
+{
+  "fullName": "Александр Иванов",
+  "specialization": "Java Developer",
+  "experienceYears": 3,
+  "level": "Middle",
+  "skills": ["Java", "Spring", "SQL", "Git"],
+  "email": "alex.ivanov@example.com",
+  "phone": "+7 900 000-00-00",
+  "about": "Backend-разработчик с опытом создания серверных приложений.",
+  "vacancyId": null
+}
+
+### 4. Search by name, specialization or skill
+GET http://localhost:8081/api/candidates/search?query=java
+Accept: application/json
+
+### 5. Show one candidate (replace ID with the ID from the create response)
+GET http://localhost:8081/api/candidates/REPLACE_WITH_CANDIDATE_ID
+Accept: application/json
+
+### 6. Edit one candidate (replace ID with the ID from the create response)
+PUT http://localhost:8081/api/candidates/REPLACE_WITH_CANDIDATE_ID
+Content-Type: application/json
+
+{
+  "fullName": "Александр Иванов",
+  "specialization": "Backend Developer",
+  "experienceYears": 4,
+  "level": "Middle",
+  "skills": ["Java", "Spring Boot", "PostgreSQL", "Docker"],
+  "email": "alex.ivanov@example.com",
+  "phone": "+7 900 000-00-00",
+  "about": "Backend-разработчик. Изучает микросервисную архитектуру.",
+  "vacancyId": null
+}
+
+### 7. Delete one candidate (replace ID with the ID from the create response)
+DELETE http://localhost:8081/api/candidates/REPLACE_WITH_CANDIDATE_ID
