@@ -1,8 +1,8 @@
-# Findly — DevSecOps version
+# Findly — DevSecOps
 
 Findly is a system for recruiters to manage candidates and vacancies. This branch contains the new service-based Java implementation for the DevSecOps final project.
 
-The original JavaFX project is kept separately and is not overwritten.
+The original JavaFX version is kept separately and is not overwritten.
 
 ## Architecture
 
@@ -10,35 +10,42 @@ The original JavaFX project is kept separately and is not overwritten.
 - **Vacancies Service** — job vacancies and their requirements.
 - **Notifications Service** — receives internal HTTP messages and writes them to application logs.
 - **API Gateway (Nginx)** — one entry point for API requests.
-- **PostgreSQL 16** — shared database container with separate data schemas and persistent volume.
+- **PostgreSQL 16** — one database container with separate schemas and persistent volume `db_data`.
 
 ## Current progress
 
-- [x] Architecture and project plan prepared locally.
-- [x] First Candidates Service milestone: health-check endpoint.
-- [ ] Candidate CRUD and PostgreSQL.
+- [x] Architecture and project plan prepared.
+- [x] Candidates Service health-check API.
+- [x] Candidates CRUD API and PostgreSQL connection configuration.
+- [x] PostgreSQL Compose service and persistent volume.
+- [ ] Verify Candidates Service with PostgreSQL on the user's computer.
 - [ ] Vacancies Service.
 - [ ] Notifications Service and HTTP communication.
-- [ ] API Gateway and Docker Compose.
-- [ ] C4 diagrams, API examples and final evidence.
+- [ ] API Gateway and full Docker Compose stack.
+- [ ] C4 exports, API examples and final evidence.
 
-## First service check
+## Start the database
 
-Open `candidate-service` in IntelliJ IDEA with JDK 27, reload Maven and run `CandidateServiceApplication`.
+From the repository root:
 
-Request:
-
-```http
-GET http://localhost:8081/api/health
+```bash
+docker compose up -d db
+docker compose ps
 ```
 
-Expected response:
+Then open `candidate-service` in IntelliJ IDEA using JDK 27, reload Maven and run `CandidateServiceApplication`.
 
-```json
-{
-  "status": "UP",
-  "service": "candidate-service"
-}
-```
+The PostgreSQL connection settings can be overridden with environment variables:
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `SERVER_PORT`
 
-See `candidate-service/README.md` for beginner-friendly launch instructions.
+For this local educational setup, Compose uses the sample password `1234`. Change it before using the system outside a local classroom/demo environment. The real `.env` file is ignored by Git.
+
+## Check
+
+- Health: `GET http://localhost:8081/api/health`
+- Candidates: `GET http://localhost:8081/api/candidates`
+
+More details and example requests are in `candidate-service/README.md` and `requests/candidates.http`.
