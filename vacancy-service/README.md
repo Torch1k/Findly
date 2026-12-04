@@ -10,6 +10,7 @@ This service manages Findly job vacancies.
 - Delete a vacancy.
 - Answer internal HTTP requests that check whether a vacancy ID exists.
 - Store vacancy data in PostgreSQL.
+- Send vacancy-created, vacancy-updated and vacancy-deleted events to Notifications Service over HTTP.
 
 ## Technologies
 - Java 27
@@ -34,15 +35,19 @@ docker compose up -d db
 
 The same PostgreSQL container is used by Candidates Service and Vacancies Service. This service stores its own tables in the `vacancies` schema.
 
-## Run the Java service
+## Run the services locally
+Start Notifications Service first on port 8083, then start Vacancies Service on port 8082.
+
 Open `VacancyServiceApplication.java` and use the Maven tool window → Plugins → Spring Boot → `spring-boot:run`, or run the main method after Maven imports the project.
 
 Local settings:
-- Address: `jdbc:postgresql://localhost:5432/app`
+- Database URL: `jdbc:postgresql://localhost:5432/app`
 - Database: `app`
 - User: `postgres`
 - Password: `1234`
-- API port: `8082`
+- Notifications URL: `http://localhost:8083`
+
+Set `NOTIFICATION_SERVICE_URL` to change the Notifications Service address. If Notifications Service is unavailable, vacancy operations still work; a warning is written to the Vacancies Service console.
 
 ## Check
 - Health: `GET http://localhost:8082/api/health`
