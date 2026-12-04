@@ -2,6 +2,21 @@ spring:
   application:
     name: candidate-service
 
+  datasource:
+    # When running in IntelliJ, PostgreSQL is available on localhost.
+    # Inside Docker Compose, DB_URL will point to the db service.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/app}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:1234}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: candidates
+
 server:
-  # Can be changed through an environment variable.
   port: ${SERVER_PORT:8081}
