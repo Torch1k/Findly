@@ -16,11 +16,13 @@ The original JavaFX version is kept separately and is not overwritten.
 
 - [x] Architecture and project plan prepared.
 - [x] Candidates Service health-check API.
-- [x] Candidates CRUD API and PostgreSQL connection configuration.
+- [x] Candidates CRUD API and PostgreSQL connection.
 - [x] PostgreSQL Compose service and persistent volume.
-- [ ] Verify Candidates Service with PostgreSQL on the user's computer.
-- [ ] Vacancies Service.
+- [x] Candidates Service tested locally; candidate data remains after an application restart.
+- [x] Vacancies Service CRUD API and PostgreSQL configuration added to the repository.
+- [ ] Verify Vacancies Service locally.
 - [ ] Notifications Service and HTTP communication.
+- [ ] Complete service-to-service interaction.
 - [ ] API Gateway and full Docker Compose stack.
 - [ ] C4 exports, API examples and final evidence.
 
@@ -33,19 +35,31 @@ docker compose up -d db
 docker compose ps
 ```
 
-Then open `candidate-service` in IntelliJ IDEA using JDK 27, reload Maven and run `CandidateServiceApplication`.
+Wait until the database status is `healthy`.
 
-The PostgreSQL connection settings can be overridden with environment variables:
+## Run Candidates Service
+
+Open `candidate-service` in IntelliJ IDEA using JDK 27, reload Maven and run its Maven goal `spring-boot:run`.
+
+- Health: `GET http://localhost:8081/api/health`
+- Candidates: `GET http://localhost:8081/api/candidates`
+
+## Run Vacancies Service
+
+Keep the same PostgreSQL container running. Open `vacancy-service` as a Maven project in IntelliJ IDEA and run its Maven goal `spring-boot:run`.
+
+- Health: `GET http://localhost:8082/api/health`
+- Vacancies: `GET http://localhost:8082/api/vacancies`
+- Check a vacancy ID (internal route): `GET http://localhost:8082/api/internal/vacancies/{id}/exists`
+
+More details and example requests are in the individual service README files and in `requests/`.
+
+## Configuration
+
+Database and service ports can be overridden with environment variables:
 - `DB_URL`
 - `DB_USERNAME`
 - `DB_PASSWORD`
 - `SERVER_PORT`
 
 For this local educational setup, Compose uses the sample password `1234`. Change it before using the system outside a local classroom/demo environment. The real `.env` file is ignored by Git.
-
-## Check
-
-- Health: `GET http://localhost:8081/api/health`
-- Candidates: `GET http://localhost:8081/api/candidates`
-
-More details and example requests are in `candidate-service/README.md` and `requests/candidates.http`.
