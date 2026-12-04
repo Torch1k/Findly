@@ -10,6 +10,7 @@ This service manages Findly candidate profiles.
 - Delete a candidate.
 - Search candidates by name, specialization or skill.
 - Store candidate data in PostgreSQL.
+- Send candidate-created, candidate-updated and candidate-deleted events to Notifications Service over HTTP.
 
 ## Technologies
 - Java 27
@@ -32,24 +33,23 @@ Open a terminal in the main project folder — the folder containing `docker-com
 docker compose up -d db
 ```
 
-This starts only the database. It does not start the Java service yet.
+This starts only the database. It does not start the Java services yet.
 
-Check the database container:
+## Run the services locally
+Start Notifications Service first on port 8083, then start Candidates Service on port 8081.
 
-```bash
-docker compose ps
-```
-
-## Run the Java service
 In IntelliJ IDEA, open `CandidateServiceApplication.java` and click the green Run triangle next to `main`.
 
-The service uses these local settings by default:
-- Address: `jdbc:postgresql://localhost:5432/app`
+Default local settings:
+- Database URL: `jdbc:postgresql://localhost:5432/app`
 - Database: `app`
 - User: `postgres`
 - Password: `1234`
+- Notifications URL: `http://localhost:8083`
 
-These values are for the local educational setup. They can be changed through environment variables.
+These values are for the local educational setup. They can be changed through environment variables. Set `NOTIFICATION_SERVICE_URL` to change the Notifications Service address.
+
+If Notifications Service is unavailable, candidate operations still work; a warning is written to the Candidates Service console.
 
 ## Check the API
 Open `requests/candidates.http` in IntelliJ IDEA and run the requests one by one using the green arrows.
