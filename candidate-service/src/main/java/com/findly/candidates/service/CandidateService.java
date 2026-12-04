@@ -1,5 +1,6 @@
 package com.findly.candidates.service;
 
+import com.findly.candidates.client.NotificationClient;
 import com.findly.candidates.dto.CandidateRequest;
 import com.findly.candidates.dto.CandidateResponse;
 import com.findly.candidates.exception.CandidateNotFoundException;
@@ -20,9 +21,14 @@ import java.util.UUID;
 public class CandidateService {
 
     private final CandidateRepository candidateRepository;
+    private final NotificationClient notificationClient;
 
-    public CandidateService(CandidateRepository candidateRepository) {
+    public CandidateService(
+            CandidateRepository candidateRepository,
+            NotificationClient notificationClient
+    ) {
         this.candidateRepository = candidateRepository;
+        this.notificationClient = notificationClient;
     }
 
     @Transactional(readOnly = true)
@@ -63,7 +69,12 @@ public class CandidateService {
         candidate.setId(UUID.randomUUID().toString());
         applyRequest(candidate, request);
 
-        return toResponse(candidateRepository.save(candidate));
+        CandidateResponse created = toResponse(candidateRepository.save(candidate));
+        notificationClient.send(
+                "CANDIDATE_CREATED",
+                "Создан кандидат: " + created.fullName() + " (ID: " + created.id() + ")"
+        );
+        return created;
     }
 
     @Transactional
@@ -76,13 +87,23 @@ public class CandidateService {
         }
 
         applyRequest(candidate, request);
-        return toResponse(candidateRepository.save(candidate));
+        CandidateResponse updated = toResponse(candidateRepository.save(candidate));
+        notificationClient.send(
+                "CANDIDATE_UPDATED",
+                "Обновлён кандидат: " + updated.fullName() + " (ID: " + updated.id() + ")"
+        );
+        return updated;
     }
 
     @Transactional
     public void deleteCandidate(String id) {
         Candidate candidate = findCandidate(id);
+        String name = candidate.getFullName();
         candidateRepository.delete(candidate);
+        notificationClient.send(
+                "CANDIDATE_DELETED",
+                "Удалён кандидат: " + name + " (ID: " + id + ")"
+        );
     }
 
     private Candidate findCandidate(String id) {
