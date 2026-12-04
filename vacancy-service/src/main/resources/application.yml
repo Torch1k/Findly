@@ -22,6 +22,9 @@ services:
   notifications:
     # Use localhost for local development and the Compose service name in Docker.
     url: ${NOTIFICATION_SERVICE_URL:http://localhost:8083}
+  candidates:
+    # Use localhost for local development and the Compose service name in Docker.
+    url: ${CANDIDATE_SERVICE_URL:http://localhost:8081}
 
 server:
   port: ${SERVER_PORT:8082}
