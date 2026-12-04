@@ -1,0 +1,3 @@
+### Check that the Candidates Service is running
+GET http://localhost:8081/api/health
+Accept: application/json
