@@ -9,5 +9,9 @@ RUN mvn -B clean package
 FROM eclipse-temurin:27-jre-ubi10-minimal
 WORKDIR /app
 COPY --from=build /app/target/candidate-service-0.1.0-SNAPSHOT.jar app.jar
+
+# Run as a non-root user inside the container.
+USER 10001
+
 EXPOSE 8081
 ENTRYPOINT ["java", "-jar", "app.jar"]
