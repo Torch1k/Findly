@@ -14,16 +14,17 @@ Adapt the original Findly recruiter application to the DevSecOps assignment with
 - Java 27, Spring Boot 4.2.0, Maven, Docker and Docker Compose.
 - Every Java service and the Gateway will have its own Dockerfile.
 
-## API routes (planned)
-- Candidates: `GET/POST /api/candidates`, `GET/PUT/DELETE /api/candidates/{id}`.
-- Vacancies: `GET/POST /api/vacancies`, `GET/PUT/DELETE /api/vacancies/{id}`, `GET /api/vacancies/{id}/candidates`.
+## API routes
+- Candidates: `GET/POST /api/candidates`, `GET/PUT/DELETE /api/candidates/{id}`, `GET /api/candidates/search?query=...`.
+- Vacancies: `GET/POST /api/vacancies`, `GET/PUT/DELETE /api/vacancies/{id}`.
+- Vacancies internal endpoint: `GET /api/internal/vacancies/{id}/exists`.
 - Notifications: `POST /api/notifications`, `GET /api/notifications/health`.
-- Internal routes will be used for checking a vacancy, retrieving or detaching candidates, and sending notifications.
+- Further internal routes will be added to retrieve or detach candidates and send notifications.
 
 ## Database ownership
-- Candidates Service owns candidate tables.
-- Vacancies Service owns vacancy tables.
-- Both use the same PostgreSQL database container, but separate schemas.
+- Candidates Service owns the `candidates` schema.
+- Vacancies Service owns the `vacancies` schema.
+- Both use the same PostgreSQL database container and database `app`.
 - A candidate stores `vacancyId` as an ID value. The existence of a vacancy is checked over HTTP; services do not share database foreign keys.
 - Notifications are written to service logs; a notification table is not required for this educational project.
 
@@ -32,13 +33,13 @@ The old `Candidate` and `Vacancy` models and existing validation/search rules ar
 
 ## Implementation stages
 1. Start Candidates Service and verify its health endpoint.
-2. Add candidate model, PostgreSQL and CRUD.
-3. Add Vacancies Service and CRUD.
+2. Add candidate model, PostgreSQL and CRUD. **Completed and tested locally, including persistence after restart.**
+3. Add Vacancies Service and CRUD. **Implemented; local verification is next.**
 4. Add Notifications Service.
 5. Connect services over HTTP.
 6. Add Nginx Gateway.
-7. Add Dockerfiles and Docker Compose with PostgreSQL volume.
+7. Complete Dockerfiles and Docker Compose with PostgreSQL volume.
 8. Test the complete vacancy/candidate scenario and data persistence.
-9. Finish C4 diagrams, README, Postman/curl examples and screenshots.
+9. Finish C4 diagrams, README, API examples and screenshots.
 
 We will verify each stage before moving to the next.
