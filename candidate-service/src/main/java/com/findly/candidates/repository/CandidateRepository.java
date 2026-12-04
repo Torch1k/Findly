@@ -13,6 +13,8 @@ public interface CandidateRepository extends JpaRepository<Candidate, String> {
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, String id);
 
+    List<Candidate> findAllByVacancyId(String vacancyId);
+
     /**
      * Search by candidate name, specialization or any skill.
      */
