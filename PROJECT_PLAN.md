@@ -19,7 +19,7 @@ Adapt the original Findly recruiter application to the DevSecOps assignment with
 - Vacancies: `GET/POST /api/vacancies`, `GET/PUT/DELETE /api/vacancies/{id}`.
 - Vacancies internal endpoint: `GET /api/internal/vacancies/{id}/exists`.
 - Notifications: `POST /api/notifications`, `GET /api/notifications/health`.
-- Further internal routes will be added to retrieve or detach candidates and send notifications.
+- Further internal routes will be added to retrieve or detach candidates.
 
 ## Database ownership
 - Candidates Service owns the `candidates` schema.
@@ -32,14 +32,13 @@ Adapt the original Findly recruiter application to the DevSecOps assignment with
 The old `Candidate` and `Vacancy` models and existing validation/search rules are the starting point. JavaFX screens, CSS, ObservableLists and JSON storage are not copied as-is because the new version exposes REST APIs instead of a desktop UI.
 
 ## Implementation stages
-1. Start Candidates Service and verify its health endpoint.
-2. Add candidate model, PostgreSQL and CRUD. **Completed and tested locally, including persistence after restart.**
-3. Add Vacancies Service and CRUD. **Implemented; local verification is next.**
-4. Add Notifications Service.
-5. Connect services over HTTP.
-6. Add Nginx Gateway.
-7. Complete Dockerfiles and Docker Compose with PostgreSQL volume.
-8. Test the complete vacancy/candidate scenario and data persistence.
-9. Finish C4 diagrams, README, API examples and screenshots.
+1. Candidates Service and PostgreSQL CRUD. **Completed and persistence checked locally.**
+2. Vacancies Service and PostgreSQL CRUD. **Completed and persistence checked locally.**
+3. Notifications Service. **Implemented; local verification is next.**
+4. Connect all services over HTTP.
+5. Add Nginx API Gateway.
+6. Complete Dockerfiles and Docker Compose with PostgreSQL volume.
+7. Test the complete vacancy/candidate scenario and data persistence.
+8. Finish C4 diagrams, README, API examples and screenshots.
 
 We will verify each stage before moving to the next.
