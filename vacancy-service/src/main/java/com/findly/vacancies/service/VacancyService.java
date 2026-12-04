@@ -1,5 +1,6 @@
 package com.findly.vacancies.service;
 
+import com.findly.vacancies.client.NotificationClient;
 import com.findly.vacancies.dto.VacancyRequest;
 import com.findly.vacancies.dto.VacancyResponse;
 import com.findly.vacancies.exception.VacancyNotFoundException;
@@ -19,9 +20,14 @@ import java.util.UUID;
 public class VacancyService {
 
     private final VacancyRepository vacancyRepository;
+    private final NotificationClient notificationClient;
 
-    public VacancyService(VacancyRepository vacancyRepository) {
+    public VacancyService(
+            VacancyRepository vacancyRepository,
+            NotificationClient notificationClient
+    ) {
         this.vacancyRepository = vacancyRepository;
+        this.notificationClient = notificationClient;
     }
 
     @Transactional(readOnly = true)
@@ -48,7 +54,12 @@ public class VacancyService {
         vacancy.setId(UUID.randomUUID().toString());
         applyRequest(vacancy, request);
 
-        return toResponse(vacancyRepository.save(vacancy));
+        VacancyResponse created = toResponse(vacancyRepository.save(vacancy));
+        notificationClient.send(
+                "VACANCY_CREATED",
+                "Создана вакансия: " + created.title() + " (ID: " + created.id() + ")"
+        );
+        return created;
     }
 
     @Transactional
@@ -56,13 +67,23 @@ public class VacancyService {
         Vacancy vacancy = findVacancy(id);
         applyRequest(vacancy, request);
 
-        return toResponse(vacancyRepository.save(vacancy));
+        VacancyResponse updated = toResponse(vacancyRepository.save(vacancy));
+        notificationClient.send(
+                "VACANCY_UPDATED",
+                "Обновлена вакансия: " + updated.title() + " (ID: " + updated.id() + ")"
+        );
+        return updated;
     }
 
     @Transactional
     public void deleteVacancy(String id) {
         Vacancy vacancy = findVacancy(id);
+        String title = vacancy.getTitle();
         vacancyRepository.delete(vacancy);
+        notificationClient.send(
+                "VACANCY_DELETED",
+                "Удалена вакансия: " + title + " (ID: " + id + ")"
+        );
     }
 
     private Vacancy findVacancy(String id) {
