@@ -7,6 +7,9 @@ on:
       - "candidate-service/**"
       - "vacancy-service/**"
       - "notification-service/**"
+      - "api-gateway/**"
+      - "docker-compose.yml"
+      - "docker/**"
       - ".github/workflows/candidate-service.yml"
   pull_request:
     branches: [main]
@@ -56,3 +59,11 @@ jobs:
       - name: Build and test Notifications Service
         working-directory: notification-service
         run: mvn --batch-mode --no-transfer-progress clean verify
+
+  docker-compose-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
