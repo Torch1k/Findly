@@ -6,7 +6,7 @@ Accept: application/json
 GET http://localhost:8081/api/candidates
 Accept: application/json
 
-### 3. Create a test candidate
+### 3. Create a test candidate without a vacancy link
 POST http://localhost:8081/api/candidates
 Content-Type: application/json
 
@@ -46,5 +46,26 @@ Content-Type: application/json
   "vacancyId": null
 }
 
-### 7. Delete one candidate (replace ID with the ID from the create response)
+### 7. Create a candidate linked to an existing vacancy.
+### First create a vacancy with requests/vacancies.http and copy its ID here.
+POST http://localhost:8081/api/candidates
+Content-Type: application/json
+
+{
+  "fullName": "Мария Смирнова",
+  "specialization": "Java Developer",
+  "experienceYears": 2,
+  "level": "Junior",
+  "skills": ["Java", "Spring", "SQL"],
+  "email": "maria.smirnova@example.com",
+  "phone": "+7 901 111-11-11",
+  "about": "Кандидат для проверки связи микросервисов.",
+  "vacancyId": "REPLACE_WITH_VACANCY_ID"
+}
+
+### 8. Delete one candidate (replace ID with the ID from the create response)
 DELETE http://localhost:8081/api/candidates/REPLACE_WITH_CANDIDATE_ID
+
+### Internal: list candidates linked to a vacancy (replace vacancy ID)
+GET http://localhost:8081/api/internal/candidates/by-vacancy/REPLACE_WITH_VACANCY_ID
+Accept: application/json
