@@ -18,5 +18,10 @@ spring:
       hibernate:
         default_schema: vacancies
 
+services:
+  notifications:
+    # Use localhost for local development and the Compose service name in Docker.
+    url: ${NOTIFICATION_SERVICE_URL:http://localhost:8083}
+
 server:
   port: ${SERVER_PORT:8082}
