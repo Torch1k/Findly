@@ -1,6 +1,8 @@
 package com.findly.vacancies.service;
 
+import com.findly.vacancies.client.CandidateServiceClient;
 import com.findly.vacancies.client.NotificationClient;
+import com.findly.vacancies.dto.CandidateSummaryResponse;
 import com.findly.vacancies.dto.VacancyRequest;
 import com.findly.vacancies.dto.VacancyResponse;
 import com.findly.vacancies.exception.VacancyNotFoundException;
@@ -21,13 +23,16 @@ public class VacancyService {
 
     private final VacancyRepository vacancyRepository;
     private final NotificationClient notificationClient;
+    private final CandidateServiceClient candidateServiceClient;
 
     public VacancyService(
             VacancyRepository vacancyRepository,
-            NotificationClient notificationClient
+            NotificationClient notificationClient,
+            CandidateServiceClient candidateServiceClient
     ) {
         this.vacancyRepository = vacancyRepository;
         this.notificationClient = notificationClient;
+        this.candidateServiceClient = candidateServiceClient;
     }
 
     @Transactional(readOnly = true)
@@ -78,12 +83,23 @@ public class VacancyService {
     @Transactional
     public void deleteVacancy(String id) {
         Vacancy vacancy = findVacancy(id);
+
+        // First remove links from Candidates Service, then delete the vacancy.
+        int detachedCount = candidateServiceClient.detachCandidatesFromVacancy(id);
         String title = vacancy.getTitle();
         vacancyRepository.delete(vacancy);
+
         notificationClient.send(
                 "VACANCY_DELETED",
-                "Удалена вакансия: " + title + " (ID: " + id + ")"
+                "Удалена вакансия: " + title + " (ID: " + id
+                        + "); отвязано кандидатов: " + detachedCount
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<CandidateSummaryResponse> getCandidatesForVacancy(String id) {
+        findVacancy(id);
+        return candidateServiceClient.getCandidatesByVacancy(id);
     }
 
     private Vacancy findVacancy(String id) {
