@@ -1,6 +1,6 @@
 package com.findly.vacancies.controller;
 
-import com.findly.vacancies.dto.VacancyExistsResponse;
+import com.findly.vacancies.dto.CandidateSummaryResponse;
 import com.findly.vacancies.dto.VacancyRequest;
 import com.findly.vacancies.dto.VacancyResponse;
 import com.findly.vacancies.service.VacancyService;
@@ -39,6 +39,11 @@ public class VacancyController {
     @GetMapping("/{id}")
     public VacancyResponse getVacancyById(@PathVariable String id) {
         return vacancyService.getVacancyById(id);
+    }
+
+    @GetMapping("/{id}/candidates")
+    public List<CandidateSummaryResponse> getCandidatesForVacancy(@PathVariable String id) {
+        return vacancyService.getCandidatesForVacancy(id);
     }
 
     @PostMapping
