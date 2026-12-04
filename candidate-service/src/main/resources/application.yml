@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: candidate-service
+
+server:
+  # Can be changed through an environment variable.
+  port: ${SERVER_PORT:8081}
