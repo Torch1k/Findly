@@ -92,6 +92,19 @@ services:
     networks:
       - findly-network
 
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: findly-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - findly-network
+
 volumes:
   db_data:
 
