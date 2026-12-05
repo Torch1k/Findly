@@ -10,7 +10,7 @@ Adapt the original Findly recruiter application to the DevSecOps assignment with
 
 ## Infrastructure
 - Nginx API Gateway — public entry point at `localhost:8080`, routes requests to the three Java services.
-- PostgreSQL 16 — one database named `app`, persistent Docker volume `db_data`.
+- PostgreSQL 16 — one database named `app`, separate `candidates` and `vacancies` schemas, persistent Docker volume `db_data`.
 - Docker network `findly-network` for service-to-service traffic.
 - Java 27, Spring Boot 4.2.0, Maven, Docker and Docker Compose.
 - Each Java service and API Gateway has its own Dockerfile.
@@ -21,7 +21,7 @@ Adapt the original Findly recruiter application to the DevSecOps assignment with
 - Vacancies: `GET/POST /api/vacancies`, `GET/PUT/DELETE /api/vacancies/{id}`, `GET /api/vacancies/{id}/candidates`.
 - Vacancies internal: `GET /api/internal/vacancies/{id}/exists`.
 - Notifications: `POST /api/notifications`, `GET /api/notifications/health`.
-- Gateway health: `GET /health/candidates`, `GET /health/vacancies`, `GET /health/notifications`.
+- Gateway health: `GET /health`, `GET /health/candidates`, `GET /health/vacancies`, `GET /health/notifications`.
 
 ## Database ownership
 - Candidates Service owns the `candidates` schema.
@@ -35,13 +35,16 @@ Adapt the original Findly recruiter application to the DevSecOps assignment with
 The old `Candidate` and `Vacancy` models and existing validation/search rules are the starting point. JavaFX screens, CSS, ObservableLists and JSON storage are not copied as-is because the new version exposes REST APIs instead of a desktop UI.
 
 ## Implementation stages
-1. Candidates Service and PostgreSQL CRUD. **Completed and persistence checked locally.**
-2. Vacancies Service and PostgreSQL CRUD. **Completed and persistence checked locally.**
-3. Notifications Service. **Implemented and a manual notification was checked locally.**
-4. Connect all services over HTTP. **Implemented; local cross-service scenario verified.**
-5. Add Nginx API Gateway. **Dockerfile, Nginx routes and container configuration added; local Compose verification pending.**
-6. Complete Dockerfiles and Docker Compose with PostgreSQL volume. **Configuration added; local Compose verification pending.**
-7. Test the complete vacancy/candidate scenario and data persistence. **Core scenario verified using local services; full container scenario remains.**
-8. Finish C4 diagrams, README, API examples and screenshots.
+1. Candidates Service and PostgreSQL CRUD. **Completed; persistence checked locally.**
+2. Vacancies Service and PostgreSQL CRUD. **Completed; persistence checked locally.**
+3. Notifications Service. **Completed; notification endpoint and logging checked.**
+4. Connect all services over HTTP. **Completed; cross-service calls and notifications verified.**
+5. Add Nginx API Gateway. **Completed; Gateway routes and health endpoints returned HTTP 200 in the Compose environment.**
+6. Complete Dockerfiles and Docker Compose with PostgreSQL volume. **Completed; all five containers built and started locally, PostgreSQL and Gateway healthy.**
+7. Test the complete vacancy/candidate scenario and data persistence. **Completed in Docker Compose: vacancy and candidate created, candidate listed through Vacancies Service, notifications logged, vacancy deleted and candidate assignment cleared while the candidate remained stored.**
+8. Documentation and diagrams. **README and project plan updated; C4 Context, Container and Component pages are present in `docs/architecture.drawio`. Final submission screenshots still need to be captured.**
 
-We will verify each stage before moving to the next.
+## Verification notes
+- GitHub Actions workflow `.github/workflows/candidate-service.yml` builds and tests all three Maven services and validates the Compose configuration.
+- The full Docker image build and multi-container runtime were tested locally with `docker compose up --build -d`.
+- The successful end-to-end checks are documented in the root `README.md`.
