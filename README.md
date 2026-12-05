@@ -1,82 +1,84 @@
 # Findly — DevSecOps
 
-Findly is a system for recruiters to manage candidates and vacancies. This branch contains the service-based Java implementation for the DevSecOps final project.
-
-The original JavaFX version is kept separately and is not overwritten.
+Findly is a recruiter workspace for managing candidates and vacancies. This repository branch implements the service-based DevSecOps version and its web client. The earlier JavaFX prototype is kept separately and is not overwritten.
 
 ## Architecture
 
-- **Candidates Service** — candidate profiles, search and candidate-to-vacancy assignment.
-- **Vacancies Service** — job vacancies, candidate links and vacancy requirements.
-- **Notifications Service** — receives messages over HTTP and writes them to application logs.
-- **API Gateway (Nginx)** — the single public entry point for API requests on port 8080.
-- **PostgreSQL 16** — one database container with separate `candidates` and `vacancies` schemas and persistent volume `db_data`.
+The Docker Compose application contains six containers:
 
-The C4 source diagram is available in [docs/architecture.drawio](docs/architecture.drawio). It contains three pages: **Context**, **Container** and **Component**. Open it with [diagrams.net](https://app.diagrams.net/) to view or export the diagrams.
+- **Frontend** — React + TypeScript, built with Vite and served by Nginx on `http://localhost:3000`.
+- **API Gateway** — Nginx, the public API entry point on `http://localhost:8080`.
+- **Candidates Service** — Java + Spring Boot; candidate profiles, search and vacancy assignment.
+- **Vacancies Service** — Java + Spring Boot; vacancy profiles and candidate links.
+- **Notifications Service** — Java + Spring Boot; receives HTTP events and writes them to application logs.
+- **PostgreSQL 16** — database `app`, separate `candidates` and `vacancies` schemas, persistent named volume `db_data`.
 
-## Project status
+The browser calls the frontend Nginx. Its `/api` reverse-proxy location forwards requests to the API Gateway, which routes them to the relevant service. Internal service-to-service communication uses HTTP over the Docker network.
 
-- [x] Candidates Service API, PostgreSQL CRUD and persistence.
-- [x] Vacancies Service API, PostgreSQL CRUD and persistence.
-- [x] Notifications Service API and application logging.
-- [x] HTTP communication between Candidates, Vacancies and Notifications services.
-- [x] Nginx API Gateway and Docker Compose configuration.
-- [x] Complete Docker Compose stack built and started locally.
-- [x] Gateway health routes and service-to-service integration verified locally.
-- [x] C4 Context, Container and Component diagram source prepared.
-- [ ] Capture and attach final evidence screenshots for submission.
+## C4 architecture
 
-## Start the complete system with Docker Compose
+The editable diagrams.net source is [docs/architecture.drawio](docs/architecture.drawio). It contains **Context**, **Container** and **Component** views, including the React frontend and both Nginx entry points.
 
-Make sure Docker Desktop is running. Open a terminal in the repository root — the folder containing `docker-compose.yml`.
+Exports:
+- [PNG overview](docs/architecture.png)
+- [PDF with the three C4 views](docs/architecture.pdf)
 
-Create your local environment file from the example:
+Open the editable source with [diagrams.net](https://app.diagrams.net/).
+
+## Start the complete system
+
+Requirements: Docker Desktop with Docker Compose.
+
+From the repository root:
 
 ```bash
 cp .env.example .env
-```
-
-The example uses a simple password for a local coursework demonstration. Change it before using the system outside a classroom/demo environment. The real `.env` file is ignored by Git.
-
-Build and start all containers:
-
-```bash
 docker compose up --build -d
-```
-
-Check container status:
-
-```bash
 docker compose ps
 ```
 
-Wait until PostgreSQL shows `healthy`. The Java services need a little more time on their first start while Spring Boot initializes.
+Open:
+- Web application: **http://localhost:3000**
+- API Gateway: **http://localhost:8080**
+- Gateway health: `http://localhost:8080/health`
 
-Follow all application logs:
+Wait until PostgreSQL, API Gateway and Frontend report `healthy`. The Java services should report `Up`.
 
-```bash
-docker compose logs -f
-```
-
-Follow only notification messages:
-
-```bash
-docker compose logs -f notification-service
-```
-
-Stop the containers without deleting saved data:
+To stop containers without deleting saved data:
 
 ```bash
 docker compose down
 ```
 
-Do not use `docker compose down -v` when you want to keep your data. The `-v` option deletes the database volume.
+Do **not** add `-v` if you want to keep PostgreSQL data; `docker compose down -v` removes the named database volume.
 
-## API Gateway
+## Web application
 
-After the containers start, use the Gateway address `http://localhost:8080`. The Java services are available inside the Docker network and are not published directly to the host.
+The React interface supports:
+- Dashboard with live candidate and vacancy totals.
+- Candidate list and search.
+- Vacancy list and search.
+- Create, edit and delete candidates.
+- Create, edit and delete vacancies.
+- Candidate-to-vacancy assignment through the existing API.
 
-| Service | Gateway health check |
+The frontend uses the same REST endpoints exposed by the API Gateway; it does not connect directly to PostgreSQL.
+
+For local frontend development:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The Vite development server runs on `http://localhost:5173` and proxies `/api` requests to `http://localhost:8080`.
+
+Production Docker frontend is served on port `3000`.
+
+## API Gateway and health checks
+
+| Component | Method / URL |
 |---|---|
 | Gateway | `GET http://localhost:8080/health` |
 | Candidates Service | `GET http://localhost:8080/health/candidates` |
@@ -85,84 +87,71 @@ After the containers start, use the Gateway address `http://localhost:8080`. The
 
 Main API routes through Nginx:
 
-| Method | Address | What it does |
+| Method | Route | Description |
 |---|---|---|
-| GET | `/api/candidates` | Shows all candidates |
-| POST | `/api/candidates` | Adds a candidate |
-| GET | `/api/candidates/{id}` | Shows one candidate |
-| PUT | `/api/candidates/{id}` | Updates a candidate |
-| DELETE | `/api/candidates/{id}` | Deletes a candidate |
-| GET | `/api/candidates/search?query=java` | Searches candidates |
-| GET | `/api/vacancies` | Shows all vacancies |
-| POST | `/api/vacancies` | Adds a vacancy |
-| GET | `/api/vacancies/{id}` | Shows one vacancy |
-| PUT | `/api/vacancies/{id}` | Updates a vacancy |
-| DELETE | `/api/vacancies/{id}` | Detaches candidates and deletes the vacancy |
-| GET | `/api/vacancies/{id}/candidates` | Lists candidates linked to a vacancy |
-| POST | `/api/notifications` | Sends a test notification |
+| GET | `/api/candidates` | List candidates |
+| POST | `/api/candidates` | Create candidate |
+| GET | `/api/candidates/{id}` | Get candidate |
+| PUT | `/api/candidates/{id}` | Update candidate |
+| DELETE | `/api/candidates/{id}` | Delete candidate |
+| GET | `/api/candidates/search?query=java` | Search candidates |
+| GET | `/api/vacancies` | List vacancies |
+| POST | `/api/vacancies` | Create vacancy |
+| GET | `/api/vacancies/{id}` | Get vacancy |
+| PUT | `/api/vacancies/{id}` | Update vacancy |
+| DELETE | `/api/vacancies/{id}` | Detach assigned candidates and delete vacancy |
+| GET | `/api/vacancies/{id}/candidates` | List candidates assigned to vacancy |
+| POST | `/api/notifications` | Send a test notification |
 
-## Service-to-service API calls
+## Service-to-service communication
 
 - Candidates Service checks a non-empty `vacancyId` using `GET /api/internal/vacancies/{id}/exists` in Vacancies Service.
-- Vacancies Service gets linked candidates from `GET /api/internal/candidates/by-vacancy/{vacancyId}`.
-- Before deleting a vacancy, Vacancies Service calls `DELETE /api/internal/candidates/vacancy/{vacancyId}`. Candidates Service clears that vacancy ID from the affected candidates.
-- Candidates and Vacancies send event notifications to `POST /api/notifications`.
+- Vacancies Service obtains linked candidates from `GET /api/internal/candidates/by-vacancy/{vacancyId}`.
+- Before deleting a vacancy, Vacancies Service calls `DELETE /api/internal/candidates/vacancy/{vacancyId}`; Candidates Service clears that vacancy ID from affected candidates.
+- Candidates and Vacancies send event notifications to Notifications Service using HTTP.
 
-## Verified Docker Compose scenario
+## Verified scenarios
 
-The complete stack was built and run locally with Docker Compose. The following end-to-end scenario was verified through the Nginx Gateway:
+The following checks have been performed locally:
 
-1. All five containers started; PostgreSQL and the Gateway reported healthy status.
-2. Gateway and all three service health endpoints returned `HTTP 200`.
-3. Creating a vacancy returned `HTTP 201 Created`.
-4. Creating a candidate linked to that vacancy returned `HTTP 201 Created`.
-5. Requesting the vacancy's candidates returned `HTTP 200` and the created candidate.
-6. Notifications Service logs contained `VACANCY_CREATED` and `CANDIDATE_CREATED` events.
-7. Deleting the vacancy returned `HTTP 204 No Content`.
-8. Fetching the candidate afterwards returned `HTTP 200`; the candidate remained in the database and its `vacancyId` was `null`.
+1. All six Docker Compose containers started. PostgreSQL, API Gateway and Frontend reported `healthy`.
+2. Gateway and all three service health endpoints returned HTTP 200.
+3. Candidate and vacancy API operations were tested through the Gateway.
+4. A candidate was created from the Docker-hosted web UI and verified with a SQL query in PostgreSQL.
+5. The same candidate was edited through the web UI; the updated value was confirmed in PostgreSQL.
+6. The test candidate was deleted through the web UI; a SQL count query returned zero.
+7. A vacancy was created and edited through the web UI; both values were confirmed in PostgreSQL.
+8. The test vacancy was deleted through the web UI; a SQL count query returned zero.
+9. PostgreSQL record counts were checked before and after `docker compose down` followed by `docker compose up -d`; the data persisted.
+
+The repository evidence folder contains screenshots of the backend checks. Add the final frontend-specific screenshots listed in [docs/evidence/README.md](docs/evidence/README.md) before submission.
 
 ## Continuous Integration
 
 GitHub Actions workflow: [Findly Services CI](.github/workflows/candidate-service.yml).
 
-The workflow runs on pushes to the `devsecops` branch and checks:
-- Candidates Service — `mvn clean verify`.
-- Vacancies Service — `mvn clean verify`.
-- Notifications Service — `mvn clean verify`.
-- Docker Compose configuration — `docker compose config --quiet`.
+The workflow checks:
+- Candidates Service — Maven `clean verify`.
+- Vacancies Service — Maven `clean verify`.
+- Notifications Service — Maven `clean verify`.
+- Frontend — `npm ci` and `npm run build`.
+- Docker Compose — `docker compose config --quiet`.
 
-The Docker images and full multi-container runtime were additionally built and tested locally; the CI Compose job validates the Compose configuration.
+It runs for pushes to `devsecops` and `web-frontend`, and for pull requests targeting `devsecops`.
 
-## Run services locally in IntelliJ IDEA
+## API request examples
 
-For local development without Dockerized Java services, start PostgreSQL with `docker compose up -d db`, then open each service folder separately as a Maven project, select JDK 27, reload Maven and run its Maven goal **Plugins → Spring Boot → spring-boot:run**.
-
-Start the services in this order:
-1. Notifications Service (port 8083).
-2. Vacancies Service (port 8082).
-3. Candidates Service (port 8081).
-
-| Service | Port | Health check |
-|---|---:|---|
-| Candidates Service | 8081 | `http://localhost:8081/api/health` |
-| Vacancies Service | 8082 | `http://localhost:8082/api/health` |
-| Notifications Service | 8083 | `http://localhost:8083/api/notifications/health` |
-
-Both Candidates and Vacancies use the same PostgreSQL database `app`, with their own schemas. They do not share tables or database foreign keys. Instead, they check and update the vacancy relationship through HTTP requests.
-
-## Example API requests
-
-Open the files in `requests/`:
+The `requests/` folder contains runnable IntelliJ HTTP Client examples:
 - `candidates.http`
 - `vacancies.http`
 - `notifications.http`
 - `health.http`
 
-The examples can be run from IntelliJ IDEA's HTTP client or copied into curl/Postman. Replace the sample IDs with real IDs returned by the create requests.
+Replace sample IDs with IDs returned by create requests.
 
 ## Configuration
 
-Service addresses and database settings can be changed through environment variables:
+Database and service settings are supplied through environment variables:
 - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`
 - `SERVER_PORT`
 - `NOTIFICATION_SERVICE_URL`
@@ -170,4 +159,4 @@ Service addresses and database settings can be changed through environment varia
 - `CANDIDATE_SERVICE_URL`
 - `POSTGRES_PASSWORD`
 
-For this local educational setup, Compose uses the sample password `1234`. Change it before using the system outside a local classroom/demo environment. The real `.env` file is ignored by Git.
+The example environment file uses a simple password suitable only for a local coursework demonstration. The real `.env` file is ignored by Git and must not be committed.
